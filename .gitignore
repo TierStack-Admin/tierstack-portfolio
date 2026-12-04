@@ -10,6 +10,7 @@ front/.env
 # User uploads
 back/uploads/*
 !back/uploads/.gitkeep
+!back/uploads/sample-ecommerce.png
 
 # Build outputs
 dist/
