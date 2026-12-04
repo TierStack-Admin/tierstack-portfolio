@@ -1,17 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-
-const resolveImageUrl = (url) => {
-  if (!url) return null;
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
-    return url;
-  }
-  return url.startsWith('/') ? url : `/${url}`;
-};
+import { getAssetUrl } from '../../../utils/api';
 
 const ProjectCard = ({ project }) => {
   const [imageError, setImageError] = useState(false);
-  const imageUrl = resolveImageUrl(project.coverImage);
+  const imageUrl = getAssetUrl(project.coverImage);
 
   return (
     <motion.div

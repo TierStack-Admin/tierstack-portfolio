@@ -8,6 +8,16 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('authToken')));
 
   useEffect(() => {
+    const handleUnauthorized = () => {
+      setUser(null);
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => {
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
+    };
+  }, []);
+
+  useEffect(() => {
     const token = localStorage.getItem('authToken');
     if (!token) return;
 

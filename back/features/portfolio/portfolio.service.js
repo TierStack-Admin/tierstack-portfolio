@@ -1,13 +1,50 @@
 import { Project } from './portfolio.model.js';
 import { ApiError } from '../../utils/apiError.js';
+import { safeDeleteFile } from '../../utils/file.util.js';
 
-export const getAllProjects = async (includeUnpublished = false) => {
-  const query = includeUnpublished ? {} : { isPublished: true };
+const PROJECT_FIELDS = [
+  'title',
+  'slug',
+  'client',
+  'summary',
+  'description',
+  'coverImage',
+  'technologies',
+  'liveUrl',
+  'githubUrl',
+  'isFeatured',
+  'isPublished',
+];
+
+const pickProjectFields = (data) => {
+  const picked = {};
+  for (const field of PROJECT_FIELDS) {
+    if (data[field] !== undefined) {
+      picked[field] = data[field];
+    }
+  }
+  return picked;
+};
+
+export const getAllProjects = async (includeUnpublished = false, { featured } = {}) => {
+  const query = {};
+  if (!includeUnpublished) query.isPublished = true;
+  if (featured === true || featured === 'true') query.isFeatured = true;
+
   return await Project.find(query).sort({ isFeatured: -1, createdAt: -1 });
 };
 
-export const getProjectBySlug = async (slug) => {
-  const project = await Project.findOne({ slug });
+export const getProjectBySlug = async (slug, includeUnpublished = false) => {
+  const normalizedSlug = String(slug).toLowerCase().trim();
+  const project = await Project.findOne({ slug: normalizedSlug });
+  if (!project || (!includeUnpublished && !project.isPublished)) {
+    throw new ApiError(404, 'Project not found');
+  }
+  return project;
+};
+
+export const getProjectById = async (id) => {
+  const project = await Project.findById(id);
   if (!project) {
     throw new ApiError(404, 'Project not found');
   }
@@ -19,19 +56,32 @@ export const createProject = async (projectData) => {
   if (existingProject) {
     throw new ApiError(400, 'A project with this slug already exists');
   }
-
-  return await Project.create(projectData);
+  return await Project.create(pickProjectFields(projectData));
 };
 
 export const updateProject = async (id, updateData) => {
-  const project = await Project.findByIdAndUpdate(id, updateData, {
+  const existing = await Project.findById(id);
+  if (!existing) {
+    throw new ApiError(404, 'Project not found');
+  }
+
+  if (updateData.slug && updateData.slug !== existing.slug) {
+    const slugOwner = await Project.findOne({ slug: updateData.slug });
+    if (slugOwner) {
+      throw new ApiError(400, 'A project with this slug already exists');
+    }
+  }
+
+  const oldCoverImage = existing.coverImage;
+  const project = await Project.findByIdAndUpdate(id, pickProjectFields(updateData), {
     new: true,
     runValidators: true,
   });
 
-  if (!project) {
-    throw new ApiError(404, 'Project not found');
+  if (updateData.coverImage && oldCoverImage && oldCoverImage !== updateData.coverImage) {
+    await safeDeleteFile(oldCoverImage);
   }
+
   return project;
 };
 
@@ -40,5 +90,6 @@ export const deleteProject = async (id) => {
   if (!project) {
     throw new ApiError(404, 'Project not found');
   }
+  await safeDeleteFile(project.coverImage);
   return project;
 };

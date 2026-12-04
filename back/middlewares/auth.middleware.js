@@ -2,24 +2,43 @@ import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { ApiError } from '../utils/apiError.js';
 
+const extractBearerToken = (req) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return null;
+  }
+  return authHeader.split(' ')[1] || null;
+};
+
 // Verify JWT token on protected routes
 export const authenticate = (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = extractBearerToken(req);
+    if (!token) {
       throw new ApiError(401, 'Authentication token missing or invalid');
     }
 
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, config.jwtSecret);
-
-    // Attach decoded user payload (id, role) to request
-    req.user = decoded;
+    req.user = jwt.verify(token, config.jwtSecret);
     next();
-  } catch (error) {
+  } catch {
     next(new ApiError(401, 'Unauthorized: Invalid or expired token'));
   }
+};
+
+// Populate req.user if a valid token is present without blocking anonymous visitors
+export const optionalAuthenticate = (req, res, next) => {
+  const token = extractBearerToken(req);
+  if (!token) {
+    req.user = undefined;
+    return next();
+  }
+
+  try {
+    req.user = jwt.verify(token, config.jwtSecret);
+  } catch {
+    req.user = undefined;
+  }
+  next();
 };
 
 // Enforce role permissions (e.g., authorize('admin'))

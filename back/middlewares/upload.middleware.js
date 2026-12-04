@@ -1,40 +1,61 @@
 import multer from 'multer';
 import path from 'path';
-import fs from 'fs';
+import { UPLOADS_DIR } from '../config/paths.js';
 import { ApiError } from '../utils/apiError.js';
 
-// Ensure 'uploads' directory exists
-const uploadDir = 'uploads/';
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
-// Disk storage configuration
+const IMAGE_MIME_MAP = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+
+const DOCUMENT_MIME_MAP = {
+  ...IMAGE_MIME_MAP,
+  '.pdf': 'application/pdf',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, uploadDir);
+    cb(null, UPLOADS_DIR);
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
+    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
   },
 });
 
-// File type filter
-const fileFilter = (req, file, cb) => {
-  const allowedExtensions = /jpeg|jpg|png|pdf|doc|docx/;
-  const extName = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
-  const mimeType = allowedExtensions.test(file.mimetype);
+const createFileFilter = (mimeMap, errorMessage) => (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  const expectedMime = mimeMap[ext];
 
-  if (extName && mimeType) {
+  if (expectedMime && file.mimetype === expectedMime) {
     return cb(null, true);
   }
-  cb(new ApiError(400, 'Invalid file type. Only JPG, PNG, PDF, DOC, and DOCX files are allowed.'));
+
+  cb(new ApiError(400, errorMessage));
 };
 
-export const upload = multer({
-  storage,
-  fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max file size
-});
+const createUploader = (mimeMap, errorMessage) =>
+  multer({
+    storage,
+    fileFilter: createFileFilter(mimeMap, errorMessage),
+    limits: { fileSize: MAX_FILE_SIZE },
+  });
+
+export const uploadImage = createUploader(
+  IMAGE_MIME_MAP,
+  'Invalid image type. Only JPG, JPEG, PNG, and WEBP files are allowed.'
+);
+
+export const uploadDocument = createUploader(
+  DOCUMENT_MIME_MAP,
+  'Invalid file type. Only JPG, JPEG, PNG, WEBP, PDF, DOC, and DOCX files are allowed.'
+);
+
+export const upload = uploadDocument;

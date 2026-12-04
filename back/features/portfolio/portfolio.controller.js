@@ -1,11 +1,13 @@
 import * as portfolioService from './portfolio.service.js';
-import { ApiError } from '../../utils/apiError.js';
+import { ApiResponse } from '../../utils/apiResponse.js';
+import { safeDeleteFile, toPublicUploadPath } from '../../utils/file.util.js';
 
 export const getProjects = async (req, res, next) => {
   try {
     const includeUnpublished = req.user?.role === 'admin';
-    const projects = await portfolioService.getAllProjects(includeUnpublished);
-    res.status(200).json({ success: true, count: projects.length, data: projects });
+    const { featured } = req.query;
+    const projects = await portfolioService.getAllProjects(includeUnpublished, { featured });
+    new ApiResponse(200, projects).send(res);
   } catch (error) {
     next(error);
   }
@@ -13,8 +15,18 @@ export const getProjects = async (req, res, next) => {
 
 export const getProject = async (req, res, next) => {
   try {
-    const project = await portfolioService.getProjectBySlug(req.params.slug);
-    res.status(200).json({ success: true, data: project });
+    const includeUnpublished = req.user?.role === 'admin';
+    const project = await portfolioService.getProjectBySlug(req.params.slug, includeUnpublished);
+    new ApiResponse(200, project).send(res);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getProjectById = async (req, res, next) => {
+  try {
+    const project = await portfolioService.getProjectById(req.params.id);
+    new ApiResponse(200, project).send(res);
   } catch (error) {
     next(error);
   }
@@ -22,43 +34,28 @@ export const getProject = async (req, res, next) => {
 
 export const createProject = async (req, res, next) => {
   try {
-    if (!req.file) {
-      throw new ApiError(400, 'Cover image is required');
-    }
-
-    let technologies = req.body.technologies;
-    if (typeof technologies === 'string') {
-      technologies = technologies.split(',').map((tech) => tech.trim());
-    }
-
     const projectData = {
-      ...req.body,
-      technologies,
-      coverImage: req.file.path.replace(/\\/g, '/'),
+      ...req.validatedBody,
+      coverImage: toPublicUploadPath(req.file.filename),
     };
-
     const project = await portfolioService.createProject(projectData);
-    res.status(201).json({ success: true, message: 'Project created successfully', data: project });
+    new ApiResponse(201, project, 'Project created successfully').send(res);
   } catch (error) {
+    await safeDeleteFile(req.file?.path);
     next(error);
   }
 };
 
 export const updateProject = async (req, res, next) => {
   try {
-    let updateData = { ...req.body };
-
-    if (req.file) {
-      updateData.coverImage = req.file.path.replace(/\\/g, '/');
-    }
-
-    if (typeof updateData.technologies === 'string') {
-      updateData.technologies = updateData.technologies.split(',').map((tech) => tech.trim());
-    }
-
+    const updateData = {
+      ...req.validatedBody,
+      ...(req.file && { coverImage: toPublicUploadPath(req.file.filename) }),
+    };
     const project = await portfolioService.updateProject(req.params.id, updateData);
-    res.status(200).json({ success: true, message: 'Project updated successfully', data: project });
+    new ApiResponse(200, project, 'Project updated successfully').send(res);
   } catch (error) {
+    await safeDeleteFile(req.file?.path);
     next(error);
   }
 };
@@ -66,7 +63,7 @@ export const updateProject = async (req, res, next) => {
 export const deleteProject = async (req, res, next) => {
   try {
     await portfolioService.deleteProject(req.params.id);
-    res.status(200).json({ success: true, message: 'Project deleted successfully' });
+    new ApiResponse(200, null, 'Project deleted successfully').send(res);
   } catch (error) {
     next(error);
   }

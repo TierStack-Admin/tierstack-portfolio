@@ -1,16 +1,11 @@
 import * as authService from './auth.service.js';
-import { validateRegister, validateLogin } from './auth.validation.js';
+import { ApiResponse } from '../../utils/apiResponse.js';
 
 export const register = async (req, res, next) => {
   try {
-    validateRegister(req.body);
-    const data = await authService.registerUser(req.body);
-
-    res.status(201).json({
-      success: true,
-      message: 'User registered successfully',
-      data,
-    });
+    const { name, email, password, role } = req.body;
+    const data = await authService.registerUser({ name, email, password, role });
+    new ApiResponse(201, data, 'User registered successfully').send(res);
   } catch (error) {
     next(error);
   }
@@ -18,14 +13,9 @@ export const register = async (req, res, next) => {
 
 export const login = async (req, res, next) => {
   try {
-    validateLogin(req.body);
-    const data = await authService.loginUser(req.body);
-
-    res.status(200).json({
-      success: true,
-      message: 'Logged in successfully',
-      data,
-    });
+    const { email, password } = req.body;
+    const data = await authService.loginUser({ email, password });
+    new ApiResponse(200, data, 'Logged in successfully').send(res);
   } catch (error) {
     next(error);
   }
@@ -34,11 +24,7 @@ export const login = async (req, res, next) => {
 export const getMe = async (req, res, next) => {
   try {
     const user = await authService.getUserById(req.user.id);
-
-    res.status(200).json({
-      success: true,
-      data: user,
-    });
+    new ApiResponse(200, user).send(res);
   } catch (error) {
     next(error);
   }
