@@ -1,35 +1,22 @@
 import { useState } from 'react';
-
-const initialFormData = {
-  fullName: '',
-  workEmail: '',
-  companyName: '',
-  phoneNumber: '',
-  role: '',
-  projectType: 'Web Application Development',
-  timeline: '1 - 3 Months',
-  budgetRange: '$25,000 - $50,000',
-  projectSummary: '',
-  servicesNeeded: ['Frontend Engineering', 'API Integration'],
-  targetPlatforms: ['Web / Desktop'],
-  architecturePreference: 'Greenfield (Build from scratch)',
-  specsUrl: '',
-  repositoryUrl: '',
-  fileName: '',
-  additionalNotes: '',
-  preferredContactMethod: 'email',
-  requiresNda: false,
-};
+import api from '../../../../utils/api';
+import {
+  initialFormData,
+  validateWizardStep,
+  buildServiceRequestFormData,
+} from './requestServicesHelpers';
 
 export const useRequestServicesForm = (totalSteps = 5) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState(initialFormData);
   const [stepError, setStepError] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [status, setStatus] = useState({ submitting: false, submitted: false });
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     setStepError('');
+    setSubmitError('');
   };
 
   const handleToggleArray = (field, item) => {
@@ -40,23 +27,20 @@ export const useRequestServicesForm = (totalSteps = 5) => {
     });
   };
 
-  const validateStep = () => {
-    if (currentStep === 1) {
-      if (!formData.fullName.trim() || !formData.workEmail.trim()) {
-        setStepError('Please enter both your full name and work email.');
-        return false;
-      }
-      if (!/\S+@\S+\.\S+/.test(formData.workEmail)) {
-        setStepError('Please provide a valid email address.');
-        return false;
-      }
-    }
-    if (currentStep === 2 && !formData.projectType) {
-      setStepError('Please select a project type.');
-      return false;
-    }
+  const handleFileSelect = (file) => {
+    setFormData((prev) => ({ ...prev, attachmentFile: file, fileName: file.name }));
     setStepError('');
-    return true;
+    setSubmitError('');
+  };
+
+  const clearAttachment = () => {
+    setFormData((prev) => ({ ...prev, attachmentFile: null, fileName: '' }));
+  };
+
+  const validateStep = () => {
+    const errorMsg = validateWizardStep(currentStep, formData);
+    setStepError(errorMsg);
+    return !errorMsg;
   };
 
   const nextStep = () => {
@@ -80,37 +64,38 @@ export const useRequestServicesForm = (totalSteps = 5) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateStep()) return;
 
+    setSubmitError('');
     setStatus({ submitting: true, submitted: false });
-    const payload = { ...formData, submittedAt: new Date().toISOString() };
-    console.log('[API Payload - Request Services]:', payload);
 
-    setTimeout(() => {
+    try {
+      const payload = buildServiceRequestFormData(formData);
+      await api.post('/contact/service-requests', payload, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
       setStatus({ submitting: false, submitted: true });
-    }, 1000);
+    } catch (err) {
+      setSubmitError(
+        err.response?.data?.message || 'Failed to submit service request. Please try again.'
+      );
+      setStatus({ submitting: false, submitted: false });
+    }
   };
 
   const resetForm = () => {
     setCurrentStep(1);
+    setStepError('');
+    setSubmitError('');
     setStatus({ submitting: false, submitted: false });
     setFormData(initialFormData);
   };
 
   return {
-    currentStep,
-    totalSteps,
-    formData,
-    stepError,
-    status,
-    handleChange,
-    handleToggleArray,
-    nextStep,
-    prevStep,
-    goToStep,
-    handleSubmit,
-    resetForm,
+    currentStep, totalSteps, formData, stepError, submitError, status,
+    handleChange, handleToggleArray, handleFileSelect, clearAttachment,
+    nextStep, prevStep, goToStep, handleSubmit, resetForm,
   };
 };

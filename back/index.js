@@ -14,6 +14,7 @@ import { logger } from './utils/logger.js';
 import { authRoutes } from './features/auth/auth.routes.js';
 import { careerRoutes } from './features/career/career.routes.js';
 import { portfolioRoutes } from './features/portfolio/portfolio.routes.js';
+import { contactRoutes } from './features/contact/contact.routes.js';
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use('/api/v1', apiRateLimiter);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/career', careerRoutes);
 app.use('/api/v1/portfolio', portfolioRoutes);
+app.use('/api/v1/contact', contactRoutes);
 
 // 6. 404 Catch-All Middleware
 app.use((req, res, next) => {

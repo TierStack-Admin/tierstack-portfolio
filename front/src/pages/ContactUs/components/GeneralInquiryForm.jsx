@@ -1,35 +1,36 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import api from '../../../utils/api';
 import Button from '../../../components/common/Button';
 
-const GeneralInquiryForm = () => {
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+const inputClasses =
+  'w-full px-4 py-3.5 rounded-xl border border-outline-variant/50 focus:border-accent-dark-green focus:ring-2 focus:ring-accent-dark-green/20 outline-none text-on-surface transition bg-surface-off-white';
 
-  const [status, setStatus] = useState({
-    submitting: false,
-    submitted: false,
-  });
+const INITIAL_STATE = { fullName: '', email: '', subject: '', message: '' };
+
+const GeneralInquiryForm = () => {
+  const [formData, setFormData] = useState(INITIAL_STATE);
+  const [status, setStatus] = useState({ submitting: false, submitted: false });
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    if (error) setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     setStatus({ submitting: true, submitted: false });
 
-    // Payload ready for future API consumption
-    console.log('[API Payload - General Inquiry]:', formData);
-
-    setTimeout(() => {
+    try {
+      await api.post('/contact/inquiries', formData);
       setStatus({ submitting: false, submitted: true });
-      setFormData({ fullName: '', email: '', subject: '', message: '' });
-    }, 800);
+      setFormData(INITIAL_STATE);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to send your message. Please try again.');
+      setStatus({ submitting: false, submitted: false });
+    }
   };
 
   if (status.submitted) {
@@ -44,10 +45,7 @@ const GeneralInquiryForm = () => {
         <p className="text-on-surface-variant text-base max-w-md mx-auto mb-6">
           Thank you for reaching out. Our engineering solutions team will review your message and respond within 24 hours.
         </p>
-        <Button
-          variant="primary"
-          onClick={() => setStatus({ submitting: false, submitted: false })}
-        >
+        <Button variant="primary" onClick={() => setStatus({ submitting: false, submitted: false })}>
           Send Another Message
         </Button>
       </div>
@@ -64,72 +62,76 @@ const GeneralInquiryForm = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        {error && (
+          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+
         <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">
+          <label htmlFor="inquiry-fullName" className="block text-sm font-semibold text-on-surface mb-2">
             Full Name <span className="text-red-500">*</span>
           </label>
           <input
+            id="inquiry-fullName"
             type="text"
             name="fullName"
             required
             value={formData.fullName}
             onChange={handleChange}
             placeholder="e.g. Alex Morgan"
-            className="w-full px-4 py-3.5 rounded-xl border border-outline-variant/50 focus:border-accent-dark-green focus:ring-2 focus:ring-accent-dark-green/20 outline-none text-on-surface transition bg-surface-off-white"
+            className={inputClasses}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">
+          <label htmlFor="inquiry-email" className="block text-sm font-semibold text-on-surface mb-2">
             Email Address <span className="text-red-500">*</span>
           </label>
           <input
+            id="inquiry-email"
             type="email"
             name="email"
             required
             value={formData.email}
             onChange={handleChange}
             placeholder="alex@company.com"
-            className="w-full px-4 py-3.5 rounded-xl border border-outline-variant/50 focus:border-accent-dark-green focus:ring-2 focus:ring-accent-dark-green/20 outline-none text-on-surface transition bg-surface-off-white"
+            className={inputClasses}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">
+          <label htmlFor="inquiry-subject" className="block text-sm font-semibold text-on-surface mb-2">
             Subject
           </label>
           <input
+            id="inquiry-subject"
             type="text"
             name="subject"
             value={formData.subject}
             onChange={handleChange}
             placeholder="Inquiry regarding enterprise architecture"
-            className="w-full px-4 py-3.5 rounded-xl border border-outline-variant/50 focus:border-accent-dark-green focus:ring-2 focus:ring-accent-dark-green/20 outline-none text-on-surface transition bg-surface-off-white"
+            className={inputClasses}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-on-surface mb-2">
+          <label htmlFor="inquiry-message" className="block text-sm font-semibold text-on-surface mb-2">
             How can we help you? <span className="text-red-500">*</span>
           </label>
           <textarea
+            id="inquiry-message"
             name="message"
             required
             rows={5}
             value={formData.message}
             onChange={handleChange}
             placeholder="Tell us about your organization and what you are looking to achieve..."
-            className="w-full px-4 py-3.5 rounded-xl border border-outline-variant/50 focus:border-accent-dark-green focus:ring-2 focus:ring-accent-dark-green/20 outline-none text-on-surface transition bg-surface-off-white resize-y"
+            className={`${inputClasses} resize-y`}
           />
         </div>
 
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          className="w-full sm:w-auto"
-          disabled={status.submitting}
-        >
+        <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto" disabled={status.submitting}>
           {status.submitting ? 'Sending...' : 'Send Message →'}
         </Button>
       </form>
