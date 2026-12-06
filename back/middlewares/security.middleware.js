@@ -46,3 +46,8 @@ export const authRateLimiter = createRateLimiter(
   'Too many authentication attempts, please try again after 15 minutes.'
 );
 
+export const contactRateLimiter = createRateLimiter(
+  15,
+  'Too many contact submissions from this IP, please try again after 15 minutes.'
+);
+
