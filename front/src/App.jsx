@@ -12,6 +12,8 @@ import ContactUs from './pages/ContactUs';
 import AdminLogin from './pages/Admin/Login';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminRequests from './pages/Admin/Requests';
+import AdminPortfolio from './pages/Admin/Portfolio';
+import AdminCareers from './pages/Admin/Careers';
 import AdminPlaceholderPage from './pages/Admin/components/AdminPlaceholderPage';
 
 function App() {
@@ -44,14 +46,8 @@ function App() {
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="requests" element={<AdminRequests />} />
-            <Route
-              path="portfolio"
-              element={<AdminPlaceholderPage title="Portfolio Management" />}
-            />
-            <Route
-              path="careers"
-              element={<AdminPlaceholderPage title="Careers & Applications" />}
-            />
+            <Route path="portfolio" element={<AdminPortfolio />} />
+            <Route path="careers" element={<AdminCareers />} />
             <Route
               path="blog"
               element={<AdminPlaceholderPage title="Blog Management" />}
