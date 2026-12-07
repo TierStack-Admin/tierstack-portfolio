@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './hooks/AuthContext';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
+import AdminLayout from './components/layout/AdminLayout';
 import ScrollToTop from './components/common/ScrollToTop';
 import Home from './pages/Home';
 import AboutUs from './pages/AboutUs';
@@ -10,6 +11,8 @@ import Careers from './pages/Careers';
 import ContactUs from './pages/ContactUs';
 import AdminLogin from './pages/Admin/Login';
 import AdminDashboard from './pages/Admin/Dashboard';
+import AdminRequests from './pages/Admin/Requests';
+import AdminPlaceholderPage from './pages/Admin/components/AdminPlaceholderPage';
 
 function App() {
   return (
@@ -26,17 +29,34 @@ function App() {
             <Route path="contact" element={<ContactUs />} />
           </Route>
 
-          {/* Admin routes (isolated layout) */}
+          {/* Standalone Admin Login */}
           <Route path="/admin/login" element={<AdminLogin />} />
+
+          {/* Protected Admin Routes with AdminLayout */}
           <Route
-            path="/admin/dashboard"
+            path="/admin"
             element={
               <ProtectedRoute>
-                <AdminDashboard />
+                <AdminLayout />
               </ProtectedRoute>
             }
-          />
-          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+          >
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="requests" element={<AdminRequests />} />
+            <Route
+              path="portfolio"
+              element={<AdminPlaceholderPage title="Portfolio Management" />}
+            />
+            <Route
+              path="careers"
+              element={<AdminPlaceholderPage title="Careers & Applications" />}
+            />
+            <Route
+              path="blog"
+              element={<AdminPlaceholderPage title="Blog Management" />}
+            />
+          </Route>
         </Routes>
       </AuthProvider>
     </Router>
@@ -44,4 +64,3 @@ function App() {
 }
 
 export default App;
-
