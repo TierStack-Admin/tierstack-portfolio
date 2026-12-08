@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import NavDrawer from './NavDrawer';
@@ -12,6 +12,7 @@ const MainLayout = () => {
     { label: 'About Us', path: '/about' },
     { label: 'Services', path: '/services' },
     { label: 'Careers', path: '/careers' },
+    { label: 'Blog', path: '/blog' },
   ];
 
   const footerCompanyLinks = [

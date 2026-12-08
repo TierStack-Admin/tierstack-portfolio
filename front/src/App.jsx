@@ -9,12 +9,14 @@ import AboutUs from './pages/AboutUs';
 import Services from './pages/Services';
 import Careers from './pages/Careers';
 import ContactUs from './pages/ContactUs';
+import Blog from './pages/Blog';
+import BlogPostDetail from './pages/Blog/BlogPostDetail';
 import AdminLogin from './pages/Admin/Login';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminRequests from './pages/Admin/Requests';
 import AdminPortfolio from './pages/Admin/Portfolio';
 import AdminCareers from './pages/Admin/Careers';
-import AdminPlaceholderPage from './pages/Admin/components/AdminPlaceholderPage';
+import AdminBlog from './pages/Admin/Blog';
 
 function App() {
   return (
@@ -29,6 +31,8 @@ function App() {
             <Route path="services" element={<Services />} />
             <Route path="careers" element={<Careers />} />
             <Route path="contact" element={<ContactUs />} />
+            <Route path="blog" element={<Blog />} />
+            <Route path="blog/:slug" element={<BlogPostDetail />} />
           </Route>
 
           {/* Standalone Admin Login */}
@@ -48,10 +52,7 @@ function App() {
             <Route path="requests" element={<AdminRequests />} />
             <Route path="portfolio" element={<AdminPortfolio />} />
             <Route path="careers" element={<AdminCareers />} />
-            <Route
-              path="blog"
-              element={<AdminPlaceholderPage title="Blog Management" />}
-            />
+            <Route path="blog" element={<AdminBlog />} />
           </Route>
         </Routes>
       </AuthProvider>
