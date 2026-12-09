@@ -1,47 +1,37 @@
 import { motion } from 'framer-motion';
 
-const CareersHeroSection = () => {
-  return (
-    <section className="relative overflow-hidden pt-16 pb-12 md:pt-24 md:pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      {/* Infinite ambient glow */}
-      <motion.div
-        animate={{ x: [0, 30, -20, 0], y: [0, -20, 25, 0] }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-5 right-1/4 w-80 h-80 bg-primary-container/15 rounded-full blur-3xl pointer-events-none -z-10"
-      />
-      <motion.div
-        animate={{ x: [0, -25, 15, 0], y: [0, 15, -20, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-0 left-1/6 w-64 h-64 bg-secondary-fixed/15 rounded-full blur-3xl pointer-events-none -z-10"
-      />
+const EASE = [0.22, 1, 0.36, 1];
 
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-3xl mx-auto"
-      >
-        <motion.span
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="inline-block px-4 py-1.5 bg-secondary-fixed/30 text-accent-dark-green text-xs font-bold uppercase tracking-widest rounded-full mb-6"
-        >
-          We're Hiring
-        </motion.span>
+const CareersHeroSection = () => (
+  <section className="relative overflow-hidden bg-[#0b1a13] text-surface-off-white pt-16 pb-16 md:pt-24 md:pb-20 border-b border-white/10 text-center">
+    <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#a7f2cb_1px,transparent_1px)] [background-size:22px_22px] pointer-events-none" />
 
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-display font-bold text-on-surface tracking-tight mb-6">
-          Build the{' '}
-          <span className="text-accent-dark-green">Future</span>{' '}
-          With Us
-        </h1>
-
-        <p className="text-lg sm:text-xl text-on-surface-variant font-sans max-w-2xl mx-auto leading-relaxed">
-          Join a team of passionate engineers and designers crafting world-class digital solutions for enterprise clients worldwide.
-        </p>
+    <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }}>
+        <span className="inline-block px-4 py-1.5 bg-secondary-fixed/15 text-secondary-fixed border border-secondary-fixed/30 text-xs font-bold uppercase tracking-widest rounded-full mb-6">
+          We&apos;re Hiring
+        </span>
       </motion.div>
-    </section>
-  );
-};
+
+      <motion.h1
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.06, ease: EASE }}
+        className="text-4xl sm:text-5xl md:text-6xl font-display font-bold text-white tracking-tight leading-[1.1] mb-5"
+      >
+        Build the <span className="text-[#7ec29a]">Future</span> With Us
+      </motion.h1>
+
+      <motion.p
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.12, ease: EASE }}
+        className="text-base sm:text-lg text-surface-light-gray/85 max-w-2xl mx-auto leading-relaxed"
+      >
+        Join a team of passionate engineers and designers crafting world-class digital systems for enterprise clients worldwide.
+      </motion.p>
+    </div>
+  </section>
+);
 
 export default CareersHeroSection;

@@ -1,5 +1,5 @@
 
-const inputStyles = 'w-full px-4 py-3 rounded-xl border border-outline-variant/40 bg-surface-light-gray text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-accent-dark-green/50 focus:border-accent-dark-green transition-all text-sm';
+const inputStyles = 'w-full px-4 py-3 rounded-xl border border-outline-variant/50 bg-surface-off-white text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-accent-dark-green/20 focus:border-accent-dark-green transition-all text-sm';
 
 const ApplicationForm = ({ form, onChange, onFileChange, onSubmit, submitting, error }) => {
   return (

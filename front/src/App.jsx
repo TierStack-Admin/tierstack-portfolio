@@ -7,10 +7,14 @@ import ScrollToTop from './components/common/ScrollToTop';
 import Home from './pages/Home';
 import AboutUs from './pages/AboutUs';
 import Services from './pages/Services';
+import ProjectDetail from './pages/Services/ProjectDetail';
 import Careers from './pages/Careers';
 import ContactUs from './pages/ContactUs';
 import Blog from './pages/Blog';
 import BlogPostDetail from './pages/Blog/BlogPostDetail';
+import PrivacyPolicy from './pages/Legal/PrivacyPolicy';
+import TermsOfService from './pages/Legal/TermsOfService';
+import NotFound from './pages/NotFound';
 import AdminLogin from './pages/Admin/Login';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminRequests from './pages/Admin/Requests';
@@ -29,10 +33,14 @@ function App() {
             <Route index element={<Home />} />
             <Route path="about" element={<AboutUs />} />
             <Route path="services" element={<Services />} />
+            <Route path="services/:slug" element={<ProjectDetail />} />
             <Route path="careers" element={<Careers />} />
             <Route path="contact" element={<ContactUs />} />
             <Route path="blog" element={<Blog />} />
             <Route path="blog/:slug" element={<BlogPostDetail />} />
+            <Route path="privacy" element={<PrivacyPolicy />} />
+            <Route path="terms" element={<TermsOfService />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           {/* Standalone Admin Login */}

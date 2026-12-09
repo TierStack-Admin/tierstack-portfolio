@@ -1,13 +1,14 @@
 import api from '../utils/api';
 
 export const fetchAdminOverviewData = async () => {
-  const [projectsRes, jobsRes, applicationsRes, requestsRes, inquiriesRes] =
+  const [projectsRes, jobsRes, applicationsRes, requestsRes, inquiriesRes, blogRes] =
     await Promise.all([
       api.get('/portfolio'),
       api.get('/career'),
       api.get('/career/applications'),
       api.get('/contact/service-requests'),
       api.get('/contact/inquiries'),
+      api.get('/blog'),
     ]);
 
   return {
@@ -16,8 +17,11 @@ export const fetchAdminOverviewData = async () => {
     applications: applicationsRes.data?.data || [],
     serviceRequests: requestsRes.data?.data || [],
     inquiries: inquiriesRes.data?.data || [],
+    blogPosts: blogRes.data?.data || [],
   };
 };
+
+export const fetchOverviewStats = fetchAdminOverviewData;
 
 export const fetchServiceRequests = async (status = '') => {
   const params = status ? { status } : {};

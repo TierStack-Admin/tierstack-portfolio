@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 const OverviewStatsGrid = ({ data }) => {
-  const { projects, jobs, applications, serviceRequests, inquiries } = data;
+  const { projects, jobs, applications, serviceRequests, inquiries, blogPosts = [] } = data;
 
   const cards = [
     {
@@ -22,7 +22,7 @@ const OverviewStatsGrid = ({ data }) => {
       title: 'Job Applications',
       value: applications.length,
       sublabel: `${applications.filter((a) => a.status === 'Pending').length} pending`,
-      to: '/admin/careers',
+      to: '/admin/careers?tab=applications',
       icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
     },
     {
@@ -39,10 +39,17 @@ const OverviewStatsGrid = ({ data }) => {
       to: '/admin/requests?tab=inquiries',
       icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
     },
+    {
+      title: 'Blog Posts',
+      value: blogPosts.length,
+      sublabel: `${blogPosts.filter((b) => b.isPublished).length} published`,
+      to: '/admin/blog',
+      icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
       {cards.map((card) => (
         <Link
           key={card.title}
@@ -59,7 +66,7 @@ const OverviewStatsGrid = ({ data }) => {
               Open →
             </span>
           </div>
-          <p className="text-2xl font-display font-bold text-on-surface">{card.value}</p>
+          <p className="text-2xl font-display font-bold text-on-surface tabular-nums">{card.value}</p>
           <p className="text-sm font-semibold text-on-surface mt-0.5">{card.title}</p>
           <p className="text-xs text-on-surface-variant mt-1">{card.sublabel}</p>
         </Link>
@@ -69,4 +76,3 @@ const OverviewStatsGrid = ({ data }) => {
 };
 
 export default OverviewStatsGrid;
-

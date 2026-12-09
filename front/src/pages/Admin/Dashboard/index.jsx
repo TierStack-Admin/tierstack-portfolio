@@ -26,6 +26,7 @@ const AdminDashboard = () => {
     applications: [],
     serviceRequests: [],
     inquiries: [],
+    blogPosts: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

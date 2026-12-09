@@ -1,21 +1,15 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 
 const ContactSidebar = () => {
   return (
     <motion.div
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.6 }}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="lg:col-span-4 space-y-6"
     >
-      <div className="bg-[#10241B] text-surface-off-white rounded-3xl p-8 border border-white/10 shadow-lg relative overflow-hidden">
-        {/* Infinite subtle background glow */}
-        <motion.div
-          animate={{ scale: [1, 1.3, 1], opacity: [0.1, 0.25, 0.1] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-0 right-0 w-36 h-36 bg-secondary-fixed/15 rounded-full blur-2xl pointer-events-none"
-        />
+      <div className="bg-[#0b1a13] text-surface-off-white rounded-3xl p-8 border border-white/10 shadow-lg relative overflow-hidden">
+        <div className="absolute -top-10 -right-10 w-36 h-36 bg-secondary-fixed/15 rounded-full blur-2xl pointer-events-none" />
 
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-display font-bold text-primary-container">
