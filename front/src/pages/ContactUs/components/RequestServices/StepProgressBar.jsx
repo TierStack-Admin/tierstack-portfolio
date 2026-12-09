@@ -1,5 +1,3 @@
-import React from 'react';
-
 const StepProgressBar = ({ currentStep, totalSteps, stepsMeta, onGoToStep }) => {
   return (
     <div className="mb-10">

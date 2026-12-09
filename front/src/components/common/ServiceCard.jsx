@@ -1,43 +1,40 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 const ServiceCard = ({ icon, title, description, tags = [], link = '#' }) => {
   return (
-    <div className="bg-white rounded-2xl p-8 border border-outline-variant/30 shadow-sm hover:shadow-md transition-shadow duration-300 h-full flex flex-col">
-      <div className="w-12 h-12 bg-secondary-fixed rounded-lg flex items-center justify-center text-on-surface mb-6">
+    <div className="bg-white rounded-2xl p-7 border border-on-surface/10 shadow-sm hover:shadow-md hover:border-accent-dark-green/30 hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
+      <div className="w-12 h-12 bg-secondary-fixed/50 rounded-xl flex items-center justify-center text-accent-dark-green mb-6">
         {icon}
       </div>
-      
+
       <h3 className="text-xl font-display font-semibold text-on-surface mb-3">
         {title}
       </h3>
-      
-      <p className="text-on-surface-variant leading-relaxed mb-6 flex-grow">
+
+      <p className="text-sm text-on-surface-variant leading-relaxed mb-6 flex-grow">
         {description}
       </p>
-      
+
       {tags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-8">
-          {tags.map((tag, index) => (
-            <span 
-              key={index} 
-              className="px-3 py-1 bg-surface-light-gray text-on-surface-variant text-sm font-medium rounded-md"
+        <div className="flex flex-wrap gap-1.5 mb-6">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="px-2.5 py-1 bg-surface-light-gray text-on-surface-variant text-xs font-medium rounded-md"
             >
               {tag}
             </span>
           ))}
         </div>
       )}
-      
-      <div className="mt-auto">
-        <Link 
+
+      <div className="mt-auto pt-3 border-t border-outline-variant/20">
+        <Link
           to={link}
-          className="inline-flex items-center text-accent-dark-green font-semibold hover:text-on-surface transition-colors"
+          className="inline-flex items-center text-sm text-accent-dark-green font-semibold hover:text-on-surface transition-colors gap-1.5"
         >
-          Learn More
-          <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-          </svg>
+          <span>Learn More</span>
+          <span>→</span>
         </Link>
       </div>
     </div>

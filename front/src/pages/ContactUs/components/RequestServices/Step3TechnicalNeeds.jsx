@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 
 const Step3TechnicalNeeds = ({ formData, onToggleArray, onChange }) => {
@@ -23,8 +22,10 @@ const Step3TechnicalNeeds = ({ formData, onToggleArray, onChange }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 10 }}
-      animate={{ opacity: 1, x: 0 }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-6"
     >
       <div>

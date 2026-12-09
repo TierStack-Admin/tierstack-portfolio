@@ -1,132 +1,84 @@
-# Frontend Integration Guide
+# TierStack Portfolio
 
----
+Full-stack B2B digital engineering agency showcase, career portal, service intake system, blog, and admin dashboard built with Express, MongoDB/Mongoose, React 19, Vite, and Tailwind CSS.
 
-## 1. How to Set Up and Run the Project
-
-### Prerequisites
-* **Node.js** (v18+ recommended)
-* **MongoDB** running locally on port `27017`
-
----
-
-### Step-by-Step Setup
-
-1. **Clone the repository and install dependencies:**
-  ```bash
-   git clone <your-repository-url>
-   cd tierstack-portfolio
-   npm install
-  ```
-
-2. **Configure Backend Environment:**
-Ensure a `.env` file exists inside the `back/` folder with the following variables:
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/tierstack_db
-JWT_SECRET=super_secret_jwt_key_12345
-JWT_EXPIRES_IN=1d
-NODE_ENV=development
-```
-
-3. **Seed Initial Test Data (Recommended):**
-```bash
-npm run seed --workspace=back
-```
-
-4. **Start the Backend Server:**
-From the project root
-```bash
-npm run dev:back
-```
-* **Backend Base URL:** `http://localhost:5000/api/v1`
-* **Health Check:** `http://localhost:5000/health`
-
-
-5. **Default Test for admin**
-* **Email:** `admin@tierstack.com`
-* **Password:** `Password123!`
-
-
-
----
-
-## 2. API Reference
-
-All endpoints return a standardized JSON response:
-
-* **Success:** `{ "success": true, "data": ... }`
-* **Error:** `{ "success": false, "error": "Error message string" }`
-
-Protected routes require an `Authorization: Bearer <token>` header obtained from the Login endpoint.
-
----
-
-### Authentication (`/api/v1/auth`)
-
-| Method | Endpoint | Access | Description | Payload / Notes |
-| --- | --- | --- | --- | --- |
-| `POST` | `/auth/login` | **Public** | Authenticates user & returns JWT token | JSON: `{ email, password }` |
-| `POST` | `/auth/register` | **Public** | Creates a new admin/user account | JSON: `{ name, email, password }` |
-| `GET` | `/auth/me` | 🔒 **Protected** | Validates active token & returns profile | Bearer Token required |
-
----
-
-### Career Feature (`/api/v1/career`)
-
-| Method | Endpoint | Access | Description | Payload / Notes |
-| --- | --- | --- | --- | --- |
-| `GET` | `/career` | **Public** | List all active job postings | Returns array of job objects |
-| `GET` | `/career/:id` | **Public** | Get details of a single job opening | Requires Job ID |
-| `POST` | `/career/:id/apply` | **Public** | Submit candidate job application | `multipart/form-data`: `fullName`, `email`, `phone`, `coverLetter`, `resume` (file) |
-| `POST` | `/career` | 🔒 **Protected** | Create a new job opening | JSON: `title`, `department`, `location`, `type`, `description`, `requirements` |
-| `PUT` | `/career/:id` | 🔒 **Protected** | Update an existing job opening | JSON body with updated fields |
-| `DELETE` | `/career/:id` | 🔒 **Protected** | Remove a job opening | Requires Job ID |
-| `GET` | `/career/:id/applications` | 🔒 **Protected** | View applications for a specific job | Returns array of candidate submissions |
-
----
-
-### 🎨 Portfolio Feature (`/api/v1/portfolio`)
-
-| Method | Endpoint | Access | Description | Payload / Notes |
-| --- | --- | --- | --- | --- |
-| `GET` | `/portfolio` | **Public** | List published showcase projects | Sorted with featured projects first |
-| `GET` | `/portfolio/:slug` | **Public** | Get project details by unique slug | e.g. `/portfolio/e-commerce-redesign` |
-| `POST` | `/portfolio` | 🔒 **Protected** | Create a new showcase project | `multipart/form-data`: `title`, `slug`, `summary`, `description`, `technologies`, `coverImage` (file) |
-| `PUT` | `/portfolio/:id` | 🔒 **Protected** | Update project metadata or cover image | `multipart/form-data` |
-| `DELETE` | `/portfolio/:id` | 🔒 **Protected** | Remove a portfolio project | Requires Project ID |
-
----
-
-## 3. Project File Structure
-
-The project uses an **npm Workspaces Monorepo** layout. Backend features are grouped into self-contained vertical slices (`Model`, `Service`, `Controller`, `Routes`).
+## Monorepo Structure
 
 ```text
-tierstack-portfolio/            # Root Monorepo Directory
-├── back/                       # Express Backend Workspace
-│   ├── config/                 # App configuration files
-│   │   ├── db.js               # MongoDB Mongoose connection startup
-│   │   └── env.js              # Environment variable loader
-│   ├── features/               # Vertical Feature Slices
-│   │   ├── auth/               # Authentication Slice (User Model, JWT Service, Login Controller, Routes)
-│   │   ├── career/             # Career Slice (Job/Application Models, Application Service, Controller, Routes)
-│   │   └── portfolio/          # Portfolio Slice (Project Model, CRUD Service, Controller, Routes)
-│   ├── middlewares/            # Centralized Express Middlewares
-│   │   ├── auth.middleware.js  # JWT validation & role permission guards
-│   │   ├── error.middleware.js # Global async error handler
-│   │   └── upload.middleware.js# Multer configuration for file uploads (PDF, Images)
-│   ├── utils/                  # Shared Utility Functions
-│   │   ├── apiError.js         # Custom operational Error class
-│   │   └── logger.js           # Logging utility
-│   ├── uploads/                # Local disk storage for resumes and project cover images
-│   ├── seed.js                 # Database seeder script for test data
-│   ├── index.js                # Express app entry point & route registration
-│   └── package.json            # Backend dependencies & scripts
-├── front/                      # React Frontend Workspace (Client App)
-├── FRONTEND_HANDOFF.md         # Integration guide for frontend developers
-├── README.md                   # Overall project documentation
-└── package.json                # Root monorepo configuration
-
+tierstack-portfolio/
+├── back/                  # Express REST API & Mongoose models (ESM)
+│   ├── config/            # Environment validation, DB connection, upload paths
+│   ├── features/          # Vertical slices: auth, portfolio, career, contact, blog
+│   ├── middlewares/       # Security (Helmet, CORS, rate limiters), auth, Multer uploads, errors
+│   ├── uploads/           # Local static storage served at /uploads
+│   ├── index.js           # Express server entry point
+│   └── seed.js            # Initial database seeder
+├── front/                 # React 19 + Vite + Tailwind CSS client
+│   └── src/
+│       ├── components/    # Shared UI primitives and layouts (MainLayout, AdminLayout)
+│       ├── hooks/         # AuthContext & useAuth
+│       ├── pages/         # Public pages & Admin portal
+│       ├── services/      # Domain API modules
+│       └── utils/         # Axios instance & getAssetUrl helper
+└── package.json           # Root npm workspaces configuration
 ```
 
+## Prerequisites & Local Setup
+
+- **Node.js** v18+
+- **MongoDB** running locally on port `27017`
+
+1. **Install workspace dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Configure environment variables:**
+   - `back/.env` (see `back/.env.example`):
+     ```env
+     PORT=5000
+     MONGO_URI=mongodb://127.0.0.1:27017/tierstack_db
+     JWT_SECRET=replace_with_a_strong_secret
+     JWT_EXPIRES_IN=1d
+     NODE_ENV=development
+     CORS_ORIGIN=http://localhost:5173
+     ```
+   - `front/.env` (optional, defaults to local backend):
+     ```env
+     VITE_API_URL=http://localhost:5000/api/v1
+     ```
+
+3. **Seed initial data (creates default admin `admin@tierstack.com` / `Password123!`):**
+   ```bash
+   npm run seed --workspace=back
+   ```
+
+4. **Run development servers (`front` + `back`):**
+   ```bash
+   npm run dev
+   ```
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:5000/api/v1`
+   - Health Check: `http://localhost:5000/health`
+   - Static Uploads: `http://localhost:5000/uploads/<filename>`
+
+5. **Production frontend build:**
+   ```bash
+   npm run build
+   ```
+
+## API Reference
+
+All API routes are prefixed with `/api/v1`. Protected endpoints require `Authorization: Bearer <token>`.
+
+- **Success Response:** `{ "success": true, "message": "...", "data": ... }`
+- **Error Response:** `{ "success": false, "message": "..." }`
+
+| Module | Base Path | Key Endpoints |
+| --- | --- | --- |
+| **Health** | `/health` | `GET /health` |
+| **Auth** | `/api/v1/auth` | `POST /login` (public, rate-limited), `POST /register` (admin), `GET /me` (auth) |
+| **Portfolio** | `/api/v1/portfolio` | `GET /` (hybrid), `GET /id/:id` (admin), `GET /:slug` (hybrid), `POST /`, `PUT /:id`, `DELETE /:id` (admin, multipart `coverImage`) |
+| **Career** | `/api/v1/career` | `GET /`, `GET /:id` (hybrid), `POST /:id/apply` (public, multipart `resume`), `POST /`, `PUT /:id`, `DELETE /:id`, `GET /:id/applications`, `GET /applications`, `PATCH /applications/:appId/status`, `DELETE /applications/:appId` (admin) |
+| **Contact** | `/api/v1/contact` | `POST /inquiries` (public), `POST /service-requests` (public, multipart `attachment`), `GET`/`PATCH /:id/status`/`DELETE` for `/inquiries` & `/service-requests` (admin) |
+| **Blog** | `/api/v1/blog` | `GET /` (hybrid, `?category=`), `GET /id/:id` (admin), `GET /:slug` (hybrid), `POST /`, `PUT /:id`, `DELETE /:id` (admin, multipart `coverImage`) |

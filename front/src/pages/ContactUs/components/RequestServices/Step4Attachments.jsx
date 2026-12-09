@@ -35,7 +35,13 @@ const Step4Attachments = ({ formData, onChange, onFileSelect, onClearAttachment 
   };
 
   return (
-    <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-6"
+    >
       <div>
         <h3 className="text-xl font-display font-bold text-on-surface mb-1">
           Step 4: Attachments &amp; Links

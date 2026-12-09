@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion';
 import StepProgressBar from './StepProgressBar';
 import Step1ContactInfo from './Step1ContactInfo';
 import Step2ProjectScope from './Step2ProjectScope';
@@ -67,24 +68,28 @@ const RequestServicesWizard = ({ onSwitchToGeneral }) => {
         </div>
       )}
 
-      {currentStep === 1 && <Step1ContactInfo formData={formData} onChange={handleChange} />}
-      {currentStep === 2 && <Step2ProjectScope formData={formData} onChange={handleChange} />}
-      {currentStep === 3 && (
-        <Step3TechnicalNeeds
-          formData={formData}
-          onToggleArray={handleToggleArray}
-          onChange={handleChange}
-        />
-      )}
-      {currentStep === 4 && (
-        <Step4Attachments
-          formData={formData}
-          onChange={handleChange}
-          onFileSelect={handleFileSelect}
-          onClearAttachment={clearAttachment}
-        />
-      )}
-      {currentStep === 5 && <Step5FinalNotes formData={formData} onChange={handleChange} />}
+      <AnimatePresence mode="wait">
+        {currentStep === 1 && <Step1ContactInfo key="step1" formData={formData} onChange={handleChange} />}
+        {currentStep === 2 && <Step2ProjectScope key="step2" formData={formData} onChange={handleChange} />}
+        {currentStep === 3 && (
+          <Step3TechnicalNeeds
+            key="step3"
+            formData={formData}
+            onToggleArray={handleToggleArray}
+            onChange={handleChange}
+          />
+        )}
+        {currentStep === 4 && (
+          <Step4Attachments
+            key="step4"
+            formData={formData}
+            onChange={handleChange}
+            onFileSelect={handleFileSelect}
+            onClearAttachment={clearAttachment}
+          />
+        )}
+        {currentStep === 5 && <Step5FinalNotes key="step5" formData={formData} onChange={handleChange} />}
+      </AnimatePresence>
 
       <WizardNavigation
         currentStep={currentStep}

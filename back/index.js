@@ -22,19 +22,19 @@ const app = express();
 // 1. Connect to Database
 connectDB();
 
-// 2. Security & Global Middlewares
+// 2. Security & Health Check (mounted before CORS so uptime probes work without Origin)
 app.use(helmetMiddleware);
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'OK', message: 'Backend server is active' });
+});
+
+// 3. Global Middlewares
 app.use(corsMiddleware);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// 3. Static Uploads Serving
+// 4. Static Uploads Serving
 app.use('/uploads', express.static(UPLOADS_DIR));
-
-// 4. Health Check Endpoint
-app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK', message: 'Backend server is active' });
-});
 
 // 5. Rate-Limited Feature Routes
 app.use('/api/v1', apiRateLimiter);
